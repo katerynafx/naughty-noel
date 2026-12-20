@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="preload" as="image" href="assets/start.webp" fetchpriority="high"><link rel="preload" as="image" href="assets/krampus.webp"><link rel="preload" as="image" href="assets/b_start.webp">
+<title>A Very Naughty Noël</title>
+<meta name="description" content="45 seconds to ruin Christmas. Blow up presents in Santa's sack, freeze when he looks in, and get your performance review from Krampus.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Very Naughty Noël">
+<meta property="og:description" content="45 seconds to ruin Christmas. Can you beat my score?">
+<meta property="og:url" content="https://katerynafx.github.io/naughty-noel/">
+<meta property="og:image" content="https://katerynafx.github.io/naughty-noel/cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="A 45-second Christmas arcade game for phone and desktop. The player is the intern of Krampus, the folklore Christmas villain, and taps velvet presents in Santa's sack to burst them into cotton, freezing when Santa looks in and leaving the puppy box alone. Every hit plays one note of Jingle Bells. Plush velvet look, violet starry sky, joke performance review with a score. Also: Christmas clicker, popping game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Cabin:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--cream:#ffeccd;--ink:#4a121a;--red:#960e22}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#171450}
+body{color:var(--cream);font:500 18px/1.3 Cabin,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#back{position:absolute;inset:0;background:url(assets/wide.webp) center/100% 100%;background-color:#131048}
+#logo{position:absolute;filter:drop-shadow(0 10px 14px #07021f99)}
+#sky{position:absolute;inset:0 0 auto;background:linear-gradient(#0d0b38,#131048)}
+#stage{position:absolute;overflow:hidden;transform-origin:0 0;width:900px;height:1600px}
+#stage.wide{border-radius:34px;box-shadow:0 20px 90px #06021ecc}
+#stage>img,canvas,.screen{position:absolute;left:0;top:0;width:900px;height:1600px}
+img{-webkit-user-drag:none;pointer-events:none;display:block}
+canvas{pointer-events:none}
+button{border:0;padding:0;background:none;cursor:pointer;transition:transform .12s,filter .12s;filter:drop-shadow(0 12px 12px #4a121a66)}
+button img{width:100%}
+button:hover{transform:scale(1.025)}button:active{transform:translateY(5px) scale(.97);filter:drop-shadow(0 4px 5px #4a121a88)}
+button:focus-visible{outline:5px solid #ffd77a;outline-offset:6px;border-radius:70px}
+button:disabled{opacity:.75;cursor:default}#again:disabled{opacity:1;pointer-events:none}
+[hidden]{display:none!important}
+.hud{position:absolute;top:34px;font:400 74px/1 "Bree Serif",Georgia,serif;font-variant-numeric:tabular-nums;color:var(--cream);text-shadow:0 2px 0 #e3b98a,0 4px 0 #b9834f,0 8px 14px #000a;pointer-events:none}
+.hud small{display:block;font:700 27px/1.3 Cabin,sans-serif;text-shadow:0 2px 6px #000b}
+#time{left:0;right:0;text-align:center}#time.low{color:#ffb5a0}
+#combo{top:118px;font-size:38px}
+.sq{position:absolute;width:88px;top:176px}
+#toast{position:absolute;left:0;right:0;top:700px;text-align:center;font:400 92px/1.05 "Bree Serif",Georgia,serif;color:var(--cream);text-shadow:0 3px 0 #d8a878,0 6px 0 #a8683c,0 0 26px #2c000c,0 0 60px #2c000c;opacity:0;pointer-events:none;padding:0 100px}
+#toast.on{animation:pop 1s both}
+@keyframes pop{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.1)}30%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-40px)}}
+.screen{transition:opacity .35s}
+.screen>img{width:900px;height:1600px}
+.kr{position:absolute;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:none}50%{transform:scale(1.022) rotate(.5deg)}}
+#start{position:absolute;left:213px;top:1334px;width:474px}
+#end .t{position:absolute;left:130px;right:130px;text-align:center;color:var(--ink)}
+#end h2{font:400 54px/1.06 "Bree Serif",Georgia,serif;margin:8px 0 0;color:var(--red)}
+#end #final{color:var(--red);font:400 132px/1 "Bree Serif",Georgia,serif;color:var(--red);text-shadow:0 2px 0 #fff9,0 8px 14px #960e2233}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:20px 0;border-block:4px dashed #d3b088}
+dt{font-size:26px;line-height:1.15}dd{margin:0;font:400 46px/1.1 "Bree Serif",Georgia,serif}
+#quote{font-size:30px}h2,#quote,#toast{text-wrap:balance}
+#again,#copy{position:absolute;left:230px;width:440px}#again{top:1155px}#copy{top:1290px}
+#paused{display:grid;place-items:center;background:#1a0420b8;font:400 70px/1.2 "Bree Serif",Georgia,serif;text-align:center;cursor:pointer}
+#paused small{display:block;font:500 34px Cabin,sans-serif}
+#stage.loading>:not(#load){visibility:hidden}#load{position:absolute;left:0;right:0;top:760px;text-align:center;font:400 44px "Bree Serif",Georgia,serif;color:var(--cream);opacity:.85}#stage:not(.loading)>#load{display:none}
+#note{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:26px;font-weight:700;color:#4b3a6b}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="back"></div><div id="sky"></div><img id="logo" src="assets/logo.webp" alt="" hidden>
+<div id="stage" class="loading">
+  <div id="load">Unpacking the sack…</div>
+  <img src="assets/bg.webp" alt="">
+  <canvas id="c"></canvas>
+  <div id="play" hidden>
+    <div class="hud edgeL" id="score">0</div><div class="hud edgeL" id="combo"></div>
+    <div class="hud" id="time"><span id="sec">45</span><small>seconds</small></div>
+    <button class="sq edgeL" id="mute" aria-label="Sound" aria-pressed="true"><img src="assets/b_on.webp" alt=""></button>
+    <button class="sq" id="pause" aria-label="Pause"><img src="assets/b_pause.webp" alt=""></button>
+  </div>
+  <div id="toast" role="status"></div>
+  <section class="screen" id="menu">
+    <img src="assets/start.webp" alt="A Very Naughty Noël. Day one. You're inside Santa's sack. You have 45 seconds to ruin Christmas. Tap presents to blow them up; fast taps build a combo. Freeze when Santa looks in; getting caught costs 3 seconds. Never the puppy box. Even Krampus has limits.">
+    <img class="kr" src="assets/krampus.webp" alt="">
+    <button id="start" disabled aria-label="Start my shift"><img src="assets/b_start.webp" alt="Start my shift"></button>
+    <div id="note">Unpacking the sack…</div>
+  </section>
+  <section class="screen" id="end" hidden>
+    <img src="assets/blank.webp" alt=""><img class="kr" src="assets/krampus.webp" alt="">
+    <div class="t" style="top:516px"><span style="font-size:29px">Your performance review</span><h2 id="rank"></h2></div>
+    <div class="t" id="final" style="top:706px"></div>
+    <dl class="t" style="top:868px"><div><dd id="nPop"></dd><dt>presents</dt></div><div><dd id="nCombo"></dd><dt>best combo</dt></div><div><dd id="nBest"></dd><dt>your record</dt></div></dl>
+    <div class="t" id="quote" style="top:1030px"></div>
+    <button id="again" aria-label="Play again"><img src="assets/b_again.webp" alt="Play again"></button>
+    <button id="copy" aria-label="Copy score"><img src="assets/b_copy.webp" alt="Copy score"></button>
+  </section>
+  <div class="screen" id="paused" hidden><div>Paused<small>Tap to continue</small></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script>
+/* ---------- Things to tweak ---------- */
+const ROUND = 45, COMBO_GAP = 0.9, CAUGHT_COST = 3, SANTA_EVERY = [5.5, 8.5];
+const RANKS = [ // minimum score, job title, Krampus's comment
+  [0, 'Unpaid intern', 'Did you come here to wrap them?'],
+  [1200, 'Junior menace', 'Promising. A child somewhere is mildly upset.'],
+  [2800, 'Senior chaos manager', 'Strong ownership. Very poor gift handling.'],
+  [5000, 'Head of ruining Christmas', 'The elves have asked for you by name. They are crying.'],
+  [7500, 'Chief destruction officer', 'I have nothing left to teach you. Take my horns.']
+];
+const KIND = { // width on screen, hits needed
+  g0: [178, 1], g1: [180, 1], g2: [178, 1], g3: [180, 1], g4: [206, 3], g5: [258, 3], g6: [224, 3], g7: [258, 3], pup: [236, 1], bang: [226, 1], clock: [128, 1]
+};
+const SMALL = ['g0', 'g1', 'g2', 'g3'], BIG = ['g4', 'g5', 'g6', 'g7'], TOYS = ['ginger', 'cane', 'star', 'bauble', 'wreath', 'tree', 'hat', 'cone'];
+const M = {"g0": [334, 388], "g1": [334, 388], "g2": [334, 388], "g3": [335, 388], "g4": [295, 388], "g5": [388, 359], "g6": [334, 387], "g7": [388, 365], "pup": [383, 388], "ginger": [187, 238], "cane": [132, 238], "star": [238, 233], "bauble": [190, 238], "wreath": [227, 238], "tree": [170, 238], "hat": [238, 209], "cone": [186, 239], "bang": [388, 218], "clock": [283, 388], "boom": [388, 365], "tuft": [388, 317], "spark": [385, 388], "b_start": [708, 187], "b_again": [708, 187], "b_copy": [708, 187], "b_on": [188, 187], "b_off": [188, 187], "b_pause": [188, 187], "lipY": 1220.8333333333335, "lip": [1236.3, 1283.4, 1310.0, 1338.6, 1378.2, 1416.0, 1427.2, 1441.0, 1449.3, 1455.5, 1467.6, 1471.5, 1471.7, 1459.3, 1418.1, 1375.6, 1345.4, 1317.1, 1274.4], "rimY": 506.6666666666667, "rim": [632.0, 609.4, 582.0, 567.0, 569.2, 574.6, 582.9, 590.6, 598.2, 601.0, 601.5, 596.4, 589.8, 584.4, 579.9, 579.9, 590.1, 613.1, 636.5], "santa": [270.5882352941177, 194.11764705882354, 423.5294117647059, 370.5882352941177], "hands": [194.11764705882354, 458.8235294117647, 511.7647058823529, 129.41176470588235], "krampus": [166.66666666666669, 75.0, 566.6666666666667, 425.0]};
+
+/* ---------- Setup: everything is measured in units, the stage is 900 x 1600 ---------- */
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
+const {Engine, Bodies, Body, Composite} = Matter, engine = Engine.create({gravity: {y: 2.1}}), world = engine.world;
+const cv = $('c'), g = cv.getContext('2d'), I = {}, SH = {};
+let S = 1, R = 1, offX = 0, offY = 0, L = 0, RR = 900, walls = [], mode = 'menu', paused = false;
+let score = 0, time = ROUND, combo = 0, best = 0, popped = 0, since = 9, note = 0, clocks = 0, shake = 0, spawnT = 0, finale = 0;
+let gifts = [], bits = [], texts = [], pup = null, santa = 'away', santaT = 6, sy = 1, hands = 0, mad = false, stars = [];
+const store = {get(k) {try {return localStorage.getItem(k)} catch {return null}}, set(k, v) {try {localStorage.setItem(k, v)} catch {}}};
+let record = +store.get('noel-best') || 0, muted = store.get('noel-mute') === '1';
+const at = (arr, x) => {const i = Math.max(0, Math.min(17.999, x / 50)), k = i | 0; return arr[k] + (arr[k + 1] - arr[k]) * (i - k)};
+
+function layout() {
+  const w = innerWidth, h = innerHeight; S = h / 1600; if (w / S < 735) S = w / 735; // never crop the card
+  const W = Math.min(900, w / S); offX = (w - 900 * S) / 2; offY = h - 1600 * S; L = (900 - W) / 2; RR = 900 - L;
+  $('stage').style.transform = `translate(${offX}px,${offY}px) scale(${S})`; $('stage').classList.toggle('wide', w > 900 * S + 40);
+  $('sky').style.height = Math.max(0, offY + 1) + 'px';
+  const lw = Math.min(offX - 60, 620); $('logo').hidden = lw < 260; Object.assign($('logo').style, {width: lw + 'px', left: (offX - lw) / 2 + 'px', top: h * .3 + 'px'}); // title beside the game on wide screens
+  R = Math.min(1.35, S * Math.min(devicePixelRatio || 1, 2.5)); cv.width = 900 * R; cv.height = 1600 * R;
+  document.querySelectorAll('.edgeL').forEach(e => e.style.left = L + 30 + 'px'); $('pause').style.left = L + 132 + 'px';
+  document.querySelectorAll('.kr').forEach(e => Object.assign(e.style, {left: M.krampus[0] + 'px', top: M.krampus[1] + 'px', width: M.krampus[2] + 'px', height: M.krampus[3] + 'px'}));
+  Composite.remove(world, walls); const o = {isStatic: true, friction: .5}; walls = [];
+  for (let x = -25; x < 925; x += 50) walls.push(Bodies.rectangle(x + 25, at(M.lip, x + 25) + 165, 60, 200, {...o, angle: Math.atan2(at(M.lip, x + 50) - at(M.lip, x), 50)}));
+  walls.push(Bodies.rectangle(L - 46, 700, 100, 2400, o), Bodies.rectangle(RR + 46, 700, 100, 2400, o)); Composite.add(world, walls);
+  for (const b of gifts) if (b.position.x < L || b.position.x > RR) Body.setPosition(b, {x: rnd(L + 120, RR - 120), y: b.position.y});
+}
+
+/* ---------- Presents ---------- */
+const target = () => Math.round((RR - L) / 900 * 19);
+function spawn(k) {
+  if (!k) {const r = Math.random(); k = r < .27 ? pick(BIG) : r < .36 ? 'bang' : mode === 'play' && r < .4 && clocks < 3 && time < ROUND - 8 ? 'clock' : pick(SMALL)}
+  if (k === 'clock') clocks++;
+  const [w, hp] = KIND[k], h = w * M[k][1] / M[k][0], bw = w * (k === 'clock' ? .9 : .93), bh = h * (k === 'bang' ? .56 : k === 'clock' ? .8 : .74);
+  const b = Bodies.rectangle(rnd(L + 130, RR - 130), 470 - rnd(0, 60), bw, bh, {chamfer: {radius: 22}, friction: .35, restitution: .12, density: .0012, angle: rnd(-.25, .25)});
+  Body.setInertia(b, b.inertia * 5); b.k = k; b.w = w; b.h = h; b.o = k === 'bang' ? 0 : (bh - h) / 2 + 3; b.hp = hp; b.sq = 0; b.age = 0;
+  gifts.push(b); Composite.add(world, b); if (k === 'pup') pup = b; return b;
+}
+function drop(b) {Composite.remove(world, b); gifts.splice(gifts.indexOf(b), 1)}
+const order = () => gifts.sort((a, b) => (a.position.y + (a === pup ? 130 : 0)) - (b.position.y + (b === pup ? 130 : 0))); // nearer ones in front, puppy always easy to see
+function hitTest(x, y) {
+  order(); let near = null, nd = 30;
+  for (let i = gifts.length - 1; i >= 0; i--) {
+    const b = gifts[i], dx = x - b.position.x, dy = y - b.position.y, c = Math.cos(-b.angle), s = Math.sin(-b.angle), lx = dx * c - dy * s, ly = dx * s + dy * c - b.o;
+    const ox = Math.abs(lx) - b.w * .48, oy = Math.abs(ly) - b.h * (b.k === 'bang' ? .34 : .48), d = Math.max(ox, oy);
+    if (d <= 0 && !(ly < -b.h * .28 && Math.abs(lx) > b.w * .38)) return b;
+    if (d < nd && b !== pup) {nd = d; near = b}
+  }
+  return near;
+}
+const puff = (t, x, y, w, vx, vy, life, o = {}) => bits.push({t, x, y, w, vx, vy, life, max: life, rot: rnd(-.5, .5), vr: rnd(-5, 5), grav: 1500, drag: .6, ...o});
+function burst(b, size) {
+  const {x, y} = b.position, n = calm ? .4 : bits.length > 90 ? .4 : 1;
+  puff('boom', x, y, size * 1.5, 0, -20, .42, {grow: .9, grav: 0, vr: .5});
+  for (let i = 0; i < 5 * n; i++) {const a = rnd(0, 6.28), v = rnd(120, 420); puff('tuft', x, y, rnd(30, 74), Math.cos(a) * v, Math.sin(a) * v - 120, rnd(.5, 1), {grav: 260, drag: 2.4, vr: rnd(-2, 2)})}
+  for (let i = 0; i < 6 * n; i++) {const a = rnd(0, 6.28), v = rnd(350, 900); puff('s' + (Math.random() * 11 | 0), x, y, rnd(34, 78), Math.cos(a) * v, Math.sin(a) * v - 260, rnd(.6, 1.1), {drag: 1.4})}
+  for (let i = 0; i < 2 * n; i++) puff('spark', x + rnd(-90, 90), y + rnd(-90, 90), rnd(26, 52), 0, -40, rnd(.35, .6), {grav: 0, grow: -.6});
+  puff(pick(TOYS), x, y - 20, rnd(92, 118), rnd(-240, 240), rnd(-1000, -720), 1.5, {vr: rnd(-4, 4), drag: .2});
+}
+function shove(x, y, rad, f) {for (const b of gifts) {const dx = b.position.x - x, dy = b.position.y - y, d = Math.hypot(dx, dy) || 1; if (d < rad) {const k = (1 - d / rad) * f; Body.setVelocity(b, {x: b.velocity.x + dx / d * k, y: b.velocity.y + dy / d * k - k * .4})}}}
+function explode(b) {
+  if (!gifts.includes(b)) return; const {x, y} = b.position, k = b.k, big = BIG.includes(k); drop(b);
+  combo++; since = 0; popped++; best = Math.max(best, combo); const mult = Math.min(5, 1 + Math.floor(combo / 6)), pts = (big ? 50 : k === 'bang' ? 20 : 10) * mult; score += pts;
+  texts.push({x, y: y - 20, s: k === 'clock' ? '+3 seconds' : '+' + pts, life: .85, big: big || mult > 2 || k === 'clock'});
+  burst(b, big ? 250 : k === 'bang' ? 280 : 190); shove(x, y, big || k === 'bang' ? 420 : 260, big || k === 'bang' ? 22 : 10); shake = Math.min(22, shake + (big || k === 'bang' ? 14 : 5));
+  if (k === 'clock') time += 3; sfx(big || k === 'bang' ? 'boom' : 'pop');
+  if (k === 'bang') gifts.filter(o => o !== pup && o.k !== 'clock' && Math.hypot(o.position.x - x, o.position.y - y) < 250).slice(0, 5).forEach((o, i) => setTimeout(() => mode === 'play' && explode(o), 80 + i * 75));
+  if (combo % 15 === 0) toast(pick(['Ho ho NO!', 'Delightfully awful!', 'Krampus approves!', 'So naughty!']));
+}
+function tap(x, y) {
+  if (mode !== 'play' || paused) return;
+  if (santa === 'look' && sy < .2) return caught(); // only once he can really see you
+  if (y < at(M.rim, x)) return;
+  const b = hitTest(x, y); if (!b) {combo = 0; return sfx('miss')}
+  if (b === pup) {
+    if (pup.safe > 0) return; pup.safe = 1.2; combo = 0; score = Math.max(0, score - 200); time = Math.max(.5, time - 2); Body.setVelocity(pup, {x: rnd(-3, 3), y: -16});
+    texts.push({x: pup.position.x, y: pup.position.y - 120, s: '−200', life: 1, big: true, bad: true}); toast('Not the puppy!'); return sfx('woof');
+  }
+  tune(); // one hit, one note
+  if (--b.hp > 0) {
+    b.sq = 1; since = 0; sfx('thud'); shake = Math.min(12, shake + 3);
+    for (let i = 0; i < 4; i++) puff('tuft', x, y, rnd(26, 56), rnd(-320, 320), rnd(-480, -120), rnd(.5, .8), {grav: 700, drag: 1.6}); puff('s' + (Math.random() * 11 | 0), x, y, 46, rnd(-300, 300), -520, .8); return;
+  }
+  explode(b);
+}
+function caught() {if (mad) return; mad = true; sy = 0; hands = 1; santaT = 1.15; time = Math.max(.5, time - CAUGHT_COST); combo = 0; shake = 20; toast('Caught! −3s'); sfx('caught')}
+
+/* ---------- Sound: each hit on a present plays the next single note of Jingle Bells ---------- */
+let ac, out;
+const LINE1 = [[4,1],[4,1],[4,2],[4,1],[4,1],[4,2],[4,1],[7,1],[0,1.5],[2,.5],[4,4]], LINE2 = [[5,1],[5,1],[5,1.5],[5,.5],[5,1],[4,1],[4,1],[4,.5],[4,.5]];
+const TUNE = [...LINE1, ...LINE2, [4,1],[2,1],[2,1],[4,1],[2,2],[7,2], ...LINE1, ...LINE2, [7,1],[7,1],[5,1],[2,1],[0,4]]; // [semitones above C, beats]
+function audio() {if (!ac) {try {if (navigator.audioSession) navigator.audioSession.type = 'playback'; ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.connect(ac.destination)} catch {}} ac?.resume?.().catch?.(() => {})}
+function tone(f, d, type = 'triangle', v = .2, to = f, at = 0) {if (!ac || muted) return; const t = ac.currentTime + at, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + d); a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(a).connect(out); o.start(t); o.stop(t + d)}
+let hiss; function noise(d, f, v, kind = 'lowpass', at = 0) {if (!ac || muted) return; if (!hiss) {hiss = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const q = hiss.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1} const s = ac.createBufferSource(), a = ac.createGain(), l = ac.createBiquadFilter(), t = ac.currentTime + at; s.buffer = hiss; l.type = kind; l.frequency.value = f; a.gain.setValueAtTime(v, t); a.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(l).connect(a).connect(out); s.start(t, Math.random() * .4, d)}
+function bell(f, at, len) {tone(f, len, 'sine', .3, f, at); tone(f * 2, len * .7, 'sine', .13, f * 2, at); tone(f * 3, len * .4, 'sine', .07, f * 3, at); tone(f * 5.4, .12, 'sine', .04, f * 5.4, at)}
+function sleigh(at, v) {noise(.09, 6500, v, 'highpass', at); for (const f of [5200, 6700, 8100]) tone(f, .1, 'sine', v * .12, f, at)}
+function tune() {
+  const [n, beats] = TUNE[note++ % TUNE.length]; bell(1046.5 * 2 ** (n / 12), 0, .5 + beats * .25); sleigh(0, .12)}
+function sfx(n) {
+  if (n === 'pop') {noise(.1, 2200, .1); tone(240, .1, 'sine', .12, 70)}
+  if (n === 'boom') {noise(.3, 900, .24); tone(150, .3, 'sine', .24, 40)}
+  if (n === 'thud') {tone(170, .1, 'square', .07, 90); noise(.06, 900, .2)}
+  if (n === 'miss') tone(120, .08, 'sine', .12, 80);
+  if (n === 'time') [784, 988, 1318].forEach((f, i) => tone(f, .25, 'sine', .18, f, i * .07));
+  if (n === 'ho') [0, .24].forEach(t => {tone(196, .2, 'sawtooth', .13, 130, t)});
+  if (n === 'caught') {tone(330, .5, 'sawtooth', .14, 82); tone(311, .5, 'square', .07, 78)}
+  if (n === 'woof') [0, .18].forEach(t => tone(420, .12, 'sawtooth', .16, 180, t));
+  if (n === 'tick') tone(1200, .05, 'square', .05);
+}
+
+
+
+/* ---------- Game flow ---------- */
+let toastT; function toast(s) {const e = $('toast'); e.textContent = s; e.classList.remove('on'); void e.offsetWidth; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => {e.textContent = ''; e.classList.remove('on')}, 1000)}
+function start() {
+  audio(); mode = 'play'; paused = false; score = popped = combo = best = note = clocks = 0; time = ROUND; since = 9; santa = 'away'; mad = false; santaT = 6.5;
+  if (!pup) spawn('pup'); $('menu').hidden = $('end').hidden = $('paused').hidden = true; $('play').hidden = false; toast('Ruin it all!');
+}
+function finish() {
+  mode = 'finale'; finale = 1.8; time = 0; santa = 'away'; $('play').hidden = true; toast('Shift over!'); [0, 4, 7, 12].forEach((n, i) => bell(1046.5 * 2 ** (n / 12), i * .12, 1.2));
+  const all = gifts.filter(b => b !== pup).sort((a, b) => b.position.y - a.position.y);
+  all.forEach((b, i) => setTimeout(() => {if (mode !== 'finale' || !gifts.includes(b)) return; drop(b); burst(b, 200); shake = 14; if (i % 3 === 0) sfx('boom')}, i / all.length * 1100));
+}
+function review() {
+  mode = 'end'; if (score > record) {record = score; store.set('noel-best', score)}
+  const r = RANKS.filter(q => score >= q[0]).pop(), n = v => v.toLocaleString('en-GB');
+  $('rank').textContent = r[1]; $('final').textContent = n(score); $('nPop').textContent = popped; $('nCombo').textContent = best; $('nBest').textContent = n(record); $('quote').textContent = '“' + r[2] + '”';
+  $('end').hidden = false; $('again').disabled = true; setTimeout(() => $('again').disabled = false, 600); // ignores leftover frantic taps
+}
+function setPause(p) {if (mode !== 'play') return; paused = p; $('paused').hidden = !p}
+$('start').onclick = $('again').onclick = start;
+$('copy').onclick = async () => {
+  const link = self === top && location.protocol.startsWith('http') ? '\n' + location.href : '';
+  try {await navigator.clipboard.writeText(`I ruined ${popped} presents in ${ROUND} seconds and scored ${score.toLocaleString('en-GB')} in A Very Naughty Noël. My review from Krampus: ${$('rank').textContent}. Beat me.${link}`); toast('Score copied')} catch {toast('Copying is blocked here')}
+};
+const setMute = () => {$('mute').firstElementChild.src = `assets/b_${muted ? 'off' : 'on'}.webp`; $('mute').setAttribute('aria-pressed', !muted)}; setMute();
+$('mute').onclick = () => {muted = !muted; store.set('noel-mute', muted ? 1 : 0); setMute(); audio()};
+$('pause').onclick = () => setPause(true); $('paused').onclick = () => {audio(); setPause(false)};
+document.addEventListener('visibilitychange', () => document.hidden && setPause(true));
+$('stage').addEventListener('pointerdown', e => {if (e.target.closest('button,.screen')) return; audio(); tap((e.clientX - offX) / S, (e.clientY - offY) / S)});
+
+/* ---------- Each frame ---------- */
+const img = (n, x, y, w, h) => g.drawImage(I[n], x, y, w, h);
+function below(arr) {g.beginPath(); g.moveTo(-60, arr[0]); for (let i = 0; i < 19; i++) g.lineTo(i * 50, arr[i]); g.lineTo(960, arr[18]); g.lineTo(960, 1700); g.lineTo(-60, 1700); g.closePath()}
+function draw(t) {
+  g.setTransform(R, 0, 0, R, 0, 0); g.clearRect(0, 0, 900, 1600); if (mode === 'menu' || mode === 'end') return;
+  for (const s of stars) {g.globalAlpha = s.a * (.35 + .65 * Math.abs(Math.sin(t / s.p + s.f))); g.fillStyle = s.c; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill()} g.globalAlpha = 1;
+  if (!calm && shake > .4) g.translate(rnd(-shake, shake) * .5, rnd(-shake, shake) * .5);
+  // Santa: his body and hands move together behind the fur edge
+  const sj = mad && santa === 'look' && !calm ? Math.sin(t / 22) * 5 : 0;
+  if (sy < .995) {
+    g.save(); g.beginPath(); g.rect(-60, -60, 1020, at(M.rim, 450) + 60); for (let i = 0; i < 18; i++) g.rect(i * 50, 400, 51, Math.min(M.rim[i], M.rim[i + 1]) - 400); g.clip();
+    const [x, y, w, h] = M.santa, [hx, hy, hw, hh] = M.hands; img(mad ? 'santa_mad' : 'santa_calm', x + sj, y + sy * 385, w, h); img('hands', hx + sj, hy + sy * 385, hw, hh); g.restore();
+  }
+  // presents, inside the sack
+  g.save(); below(M.rim); g.clip(); order();
+  for (const b of gifts) {const q = Math.sin(b.sq * Math.PI) * .16, m = SH[b.k]; g.save(); g.translate(b.position.x, b.position.y); g.rotate(b.angle); g.translate(0, b.h / 2 + b.o); g.scale(1 + q, 1 - q); g.drawImage(m, -b.w * .65, -b.h - b.w * .15, b.w * 1.3, b.h + b.w * .3); g.restore()}
+  g.restore();
+  img('rim', 0, M.rimY, 900, I.rim.height / 1.2);
+  if (hands > 0) {const [x, y, w, h] = M.hands; g.globalAlpha = Math.min(1, hands * 1.6); img('hands', x + sj, y, w, h); g.globalAlpha = 1} // only at the top: gloves land on the edge
+  g.drawImage(SH.lip, 0, M.lipY - 40, 900, SH.lip.height / 1.2);
+  for (const p of bits) {const a = p.life / p.max, k = 1 + (p.grow || 0) * (1 - a), w = p.w * Math.max(.05, k) * (p.t === 'boom' ? Math.min(1, (1 - a) * 7 + .45) : 1), m = I[p.t], h = w * m.height / m.width; g.save(); g.globalAlpha = Math.min(1, a * 3); g.translate(p.x, p.y); g.rotate(p.rot); g.drawImage(m, -w / 2, -h / 2, w, h); g.restore()}
+  g.textAlign = 'center'; g.lineJoin = 'round';
+  for (const x of texts) {g.globalAlpha = Math.min(1, x.life * 3); g.font = `${x.big ? 76 : 54}px "Bree Serif",Georgia,serif`; g.strokeStyle = 'rgba(58,0,16,.85)'; g.lineWidth = 12; g.strokeText(x.s, x.x, x.y); g.fillStyle = x.bad ? '#ffb0a8' : x.big ? '#ffd77a' : '#fff3df'; g.fillText(x.s, x.x, x.y)} g.globalAlpha = 1;
+}
+let lastSec = 99;
+function update(dt) {
+  shake *= Math.exp(-dt * 9);
+  const up = santa === 'look', goal = up ? 0 : santa === 'warn' ? .6 : 1;
+  if (up || hands === 0) sy += (goal - sy) * Math.min(1, dt * (up ? 13 : santa === 'warn' ? 7 : 10)); // he lets go of the edge before he ducks down
+  if (up && sy < .012) sy = 0; hands = Math.max(0, Math.min(1, hands + (up && sy === 0 ? dt * 9 : -dt * 11))); if (sy > .99 && santa === 'away') mad = false;
+  for (const b of gifts) {b.sq = Math.max(0, b.sq - dt * 6); b.safe = Math.max(0, (b.safe || 0) - dt)}
+  for (const p of bits) {p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += p.grav * dt; p.vx *= 1 - p.drag * dt; p.vy *= 1 - p.drag * dt * .7; p.rot += p.vr * dt} bits = bits.filter(p => p.life > 0);
+  for (const x of texts) {x.life -= dt; x.y -= 130 * dt} texts = texts.filter(x => x.life > 0);
+  for (const b of [...gifts]) if (b.position.y > 1750 || b.position.x < -200 || b.position.x > 1100) {if (b === pup) pup = null; drop(b)}
+  if (mode !== 'finale' && (spawnT -= dt) <= 0 && gifts.length < target() && !(mode === 'play' && santa === 'look')) {spawn(!pup && mode === 'play' ? 'pup' : 0); spawnT = .13}
+  if (mode === 'finale' && (finale -= dt) <= 0) review();
+  if (mode !== 'play') return;
+  time -= dt; since += dt; if (since > COMBO_GAP) combo = 0;
+  if ((santaT -= dt) <= 0) {
+    if (santa === 'away') {santa = 'warn'; santaT = .95; sfx('ho'); toast('Ho ho…')}
+    else if (santa === 'warn') {santa = 'look'; santaT = rnd(1.2, 1.9); toast('Freeze!')}
+    else {santa = 'away'; santaT = rnd(...SANTA_EVERY)}
+  }
+  const s = Math.max(0, Math.ceil(time)); $('sec').textContent = s; $('time').classList.toggle('low', s <= 10); if (s !== lastSec) {if (s <= 5 && s) sfx('tick'); lastSec = s}
+  $('score').textContent = score.toLocaleString('en-GB'); const mult = Math.min(5, 1 + Math.floor(combo / 6)); $('combo').textContent = mult > 1 ? `Combo x${mult}` : '';
+  if (time <= 0) finish();
+}
+function physics() {for (const b of gifts) {b.age++; const a = b.angle; if (Math.abs(a) > .22) Body.setAngularVelocity(b, b.angularVelocity * .85 - a * .018)} Engine.update(engine, 1000 / 60)}
+let last = 0, acc = 0;
+function frame(t) {const dt = Math.min(.05, (t - last) / 1000 || 0); last = t; if (!paused) {acc += dt; while (acc >= 1 / 60) {physics(); acc -= 1 / 60} update(dt); draw(t)} requestAnimationFrame(frame)}
+
+/* ---------- Start up ---------- */
+function shadowed(im, pad, w) {const c = document.createElement('canvas'), k = w / im.width, p = w * pad; c.width = w + p * 2; c.height = im.height * k + p * 2; const x = c.getContext('2d'); x.shadowColor = 'rgba(22,0,8,.62)'; x.shadowBlur = w * .09; x.shadowOffsetY = w * .03; x.drawImage(im, p, p, w, im.height * k); return c}
+async function boot() {
+  layout(); addEventListener('resize', layout);
+  // show the start screen only once its own pictures are ready, so it never appears half-drawn
+  await Promise.all([...document.querySelectorAll('#stage>img, #menu img')].map(im => im.decode().catch(() => {})));
+  $('stage').classList.remove('loading');
+  const names = [...Object.keys(KIND), ...TOYS, ...Array.from({length: 11}, (_, i) => 's' + i), 'boom', 'tuft', 'spark', 'rim', 'lip', 'santa_mad', 'santa_calm', 'hands']; let done = 0;
+  await Promise.all(names.map(n => new Promise((ok, bad) => {const im = I[n] = new Image(); im.onload = () => {$('note').textContent = `Unpacking the sack… ${Math.round(++done / names.length * 100)}%`; ok()}; im.onerror = () => bad(n); im.src = `assets/${n}.webp`})));
+  for (const k in KIND) SH[k] = shadowed(I[k], .15, 380);
+  {const c = SH.lip = document.createElement('canvas'), im = I.lip; c.width = im.width; c.height = im.height + 48; const x = c.getContext('2d'); x.shadowColor = 'rgba(22,0,8,.7)'; x.shadowBlur = 34; x.shadowOffsetY = -8; x.drawImage(im, 0, 48)}
+  for (let i = 0; i < 70; i++) stars.push({x: rnd(0, 900), y: rnd(0, 1) ** 1.5 * 430, r: rnd(.7, 2.1), a: rnd(.4, 1), p: rnd(500, 1500), f: rnd(0, 6), c: pick(['#fff', '#fff', '#ffd6cc', '#cfd6ff'])});
+  for (let i = 0; i < 420 && gifts.length < target() + 1; i++) {if (i % 12 === 0) spawn(gifts.length === target() - 5 ? 'pup' : 0); physics()} for (let i = 0; i < 80; i++) physics(); // fill the sack before the first game
+  if (!pup) spawn('pup'); $('note').hidden = true; $('start').disabled = false; requestAnimationFrame(frame);
+}
+boot().catch(() => $('note').textContent = 'Could not load. Please refresh.');
+</script>
+</body>
+</html>
