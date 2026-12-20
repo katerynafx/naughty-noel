@@ -122,7 +122,8 @@ const at = (arr, x) => {const i = Math.max(0, Math.min(17.999, x / 50)), k = i |
 
 function layout() {
   const w = innerWidth, h = innerHeight; S = h / 1600; if (w / S < 735) S = w / 735; // never crop the card
-  const W = Math.min(900, w / S); offX = (w - 900 * S) / 2; offY = h - 1600 * S; L = (900 - W) / 2; RR = 900 - L;
+  const d = devicePixelRatio || 1; S = Math.floor(900 * S * d) / (900 * d); // whole screen pixels wide, so the edges never show a thin line of the layers below
+  const W = Math.min(900, w / S); offX = Math.round((w - 900 * S) / 2 * d) / d; offY = Math.round((h - 1600 * S) * d) / d; L = (900 - W) / 2; RR = 900 - L;
   $('stage').style.transform = `translate(${offX}px,${offY}px) scale(${S})`; $('stage').classList.toggle('wide', w > 900 * S + 40);
   $('sky').style.height = Math.max(0, offY + 1) + 'px';
   const lw = Math.min(offX - 60, 620); $('logo').hidden = lw < 260; Object.assign($('logo').style, {width: lw + 'px', left: (offX - lw) / 2 + 'px', top: h * .3 + 'px'}); // title beside the game on wide screens
